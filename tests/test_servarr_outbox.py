@@ -702,6 +702,55 @@ class OutboxTestCase(unittest.TestCase):
             outbox.drain()
             self.assertIsNone(outbox.get_job(job_id))
 
+    def test_completed_commands_with_an_expired_result_are_finished(self):
+        self.server.series = [{"id": 23, "path": str(self.roots["PlexTV"] / "Show")}]
+        # What Sonarr and Radarr report once the in-memory result has gone.
+        self.server.command_result = "unknown"
+        with Outbox(self.db, self.config) as outbox:
+            job_id, _ = self.enqueue_missing(
+                outbox,
+                "PlexTV",
+                "PlexTV/Show/Season 03/Episode.mkv",
+            )
+            outbox.drain()
+            self.assertEqual(outbox.get_job(job_id)["phase"], "rescan_waiting")
+
+            result = outbox.drain()
+            self.assertEqual(result["rescan_completed"], 1)
+            self.assertEqual(result["errors"], 0)
+            self.assertEqual(outbox.get_job(job_id)["phase"], "search_waiting")
+            self.assertEqual(len(self._search_posts()), 1)
+
+            result = outbox.drain()
+            self.assertEqual(result["completed"], 1)
+            self.assertEqual(result["errors"], 0)
+            self.assertIsNone(outbox.get_job(job_id))
+            self.assertEqual(len(self._search_posts()), 1)
+
+    def test_unknown_result_only_counts_once_the_command_has_completed(self):
+        self.server.series = [{"id": 24, "path": str(self.roots["PlexTV"] / "Show")}]
+        self.server.command_result = "unknown"
+        for status, phase in (
+            ("queued", "rescan_waiting"),
+            ("started", "rescan_waiting"),
+            ("failed", "resolved"),
+            ("aborted", "resolved"),
+        ):
+            with self.subTest(status=status):
+                self.server.command_status = status
+                with Outbox(self.root / f"expired-{status}.sqlite3", self.config) as (
+                    outbox
+                ):
+                    job_id, _ = self.enqueue_missing(
+                        outbox,
+                        "PlexTV",
+                        "PlexTV/Show/Season 03/Episode.mkv",
+                    )
+                    outbox.drain()
+                    outbox.drain()
+                    self.assertEqual(outbox.get_job(job_id)["phase"], phase)
+                self.assertFalse(self._search_posts())
+
     def test_completed_non_successful_rescan_resets_without_search(self):
         self.server.series = [{"id": 22, "path": str(self.roots["PlexTV"] / "Show")}]
         for outcome in ("failed", "unsuccessful"):

@@ -2,6 +2,12 @@
 
 All notable changes to this project are documented here.
 
+## [Unreleased]
+
+### Fixed
+
+- Treated a completed Servarr command whose result has expired (`unknown`) as finished. Sonarr and Radarr drop the result about five minutes after a command ends, so a later check saw every successful rescan as a failure, asked for it again and never sent the replacement search.
+
 ## [1.1.1] - 2026-07-11
 
 ### Fixed

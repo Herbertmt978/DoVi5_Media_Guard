@@ -174,7 +174,7 @@ Sonarr or Radarr is the recovery owner for every configured library. Before dele
 1. Maps the exact deleted path to a series/episode or movie.
 2. Searches the newest 250 history records for the exact import path and download ID, then correlates it with the matching grabbed event.
 3. Marks a correlated grab as failed/blocklisted so the same release is less likely to be selected again.
-4. Requests a rescan and waits for a successful result.
+4. Requests a rescan and waits for it to complete. Servarr only keeps a command's result for about five minutes, so a completed command whose result has expired (`unknown`) counts as finished; a failed, aborted or unsuccessful one is retried.
 5. Requests an episode/season/series or movie search.
 6. Retains the job until the replacement search succeeds.
 
