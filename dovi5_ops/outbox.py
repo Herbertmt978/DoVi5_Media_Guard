@@ -31,6 +31,11 @@ ACTIVE_PHASES = (
     "search_waiting",
 )
 DEFAULT_DB = "/var/lib/dovi5-frigate-ops/servarr-outbox.sqlite3"
+# Sonarr and Radarr only hold a command's result in memory, for about five
+# minutes after it ends. After that the stored command reads "completed" with
+# the result "unknown". One that threw an error is stored as "failed", so a
+# completed command with an unknown result did finish.
+FINISHED_RESULTS = frozenset({"successful", "unknown"})
 
 
 @dataclass(frozen=True)
@@ -598,7 +603,7 @@ class Outbox:
             command_result = (
                 response.get("result") if isinstance(response, dict) else None
             )
-            if status == "completed" and command_result == "successful":
+            if status == "completed" and command_result in FINISHED_RESULTS:
                 with self.connection:
                     if waiting_phase == "search_waiting":
                         self.connection.execute(
