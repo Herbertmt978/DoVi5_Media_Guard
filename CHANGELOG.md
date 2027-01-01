@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here.
 
-## [Unreleased]
+## [1.1.2] - 2027-01-01
 
 ### Fixed
 
@@ -38,5 +38,6 @@ All notable changes to this project are documented here.
 
 - Initial private deployment of the Profile 5 delete-and-recover scanner.
 
+[1.1.2]: https://github.com/Herbertmt978/dovi5-media-guard/releases/tag/v1.1.2
 [1.1.1]: https://github.com/Herbertmt978/dovi5-media-guard/releases/tag/v1.1.1
 [1.1.0]: https://github.com/Herbertmt978/dovi5-media-guard/releases/tag/v1.1.0
